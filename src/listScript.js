@@ -1,0 +1,142 @@
+import { saveTopicIds, getVisitedTopics } from './api';
+import {getTopicIdFromUrl} from './utils';
+import {OPEN_ALL_TOPICS} from './message_types';
+import './list.css';
+
+// TODO refactor
+
+/**
+ * Обертка над querySelectorAll, только возвращающая Array
+ * @returns {Array<HTMLElement>}
+ */
+function querySelectorAllArray(querySelector) {
+    return [].slice.call(document.querySelectorAll(querySelector))
+}
+
+function getTopicIdsFromPage() {
+    return [].map.call(document.querySelectorAll("a.torTopic"), (el) => {
+        return getTopicIdFromUrl(el.href)
+    });
+}
+
+/**
+ * В зависимости от страницы, находит элементы с информацией о топиках
+ * и возвращает массив
+ * @returns {Array<HTMLAnchorElement>}
+ */
+function getTopicElementsFromPage() {
+     // gather links elements
+    // try for tLink class
+    let links = querySelectorAllArray("a.tLink")
+
+    // maybe in search page
+    if (!links.length) {
+        links = querySelectorAllArray("a.topictitle")
+    }
+
+    // viewforum first page
+    if (!links.length) {
+        links = querySelectorAllArray("tr.topicTr~tr a.torTopic")
+    }
+
+    if (!links.length) {
+        links = querySelectorAllArray("a.torTopic")
+    }
+
+    return links
+
+}
+
+/**
+ * Находит tr с заголовком "Топики" и помечает его класом "topicTr", это нужно чтобы
+ * потом можно было найти только сами топики, без закрепленного и объявлений и пр
+ */
+function markTopicTr() {
+    const topicSepTd = [].find.call(document.querySelectorAll("td.topicSep"), (el) => {
+        return el.innerText == "Топики"
+    });
+
+    if (!topicSepTd) {
+        return
+    }
+
+    topicSepTd.closest("tr").classList.add("topicTr");
+}
+
+/**
+ * Находит все ссылки с топиками, посылает запрос чтобы узнать какие посещенны
+ * и помечает их
+ */
+function markVisitedTopics() {
+   
+    const links = getTopicElementsFromPage()
+
+    const linksWithIds = links.map((el => {
+        return {
+            topicId: getTopicIdFromUrl(el.href),
+            elem: el
+        }
+    }));
+
+    // exctract topic ids
+    const topicIds = linksWithIds.map(el => el.topicId);
+
+    // query visited links
+    getVisitedTopics(topicIds)
+        .then(data => {
+            // for all links enforce visited style
+            const visited = new Set(data)
+
+            for (let link of linksWithIds) {
+                if (visited.has(link.topicId)) {
+                    link.elem.classList.add("_visited");
+                }
+            }
+        }).catch(err => console.error(err));
+}
+
+function openAllTopics() {
+    const links = getTopicElementsFromPage()
+        .filter(elem => !elem.classList.contains("_visited"));
+
+    links.forEach((el,idx) => setTimeout(()=>window.open(el.href), idx*500));
+}
+
+chrome.runtime.onMessage.addListener(
+    function (request, sender, sendResponse) {
+        
+        switch (request.type) {
+            case OPEN_ALL_TOPICS:
+                openAllTopics();
+                break;
+            case "saveAllTopics":
+                const topicElems = getTopicElementsFromPage();
+
+                if (!topicElems.length) {
+                    return
+                }
+    
+                const topicData = topicElems.map(el=>{
+                    return {
+                        id: getTopicIdFromUrl(el.href),
+                        title: el.innerText
+                    }
+                })
+    
+                saveTopicIds(topicData)
+                    .then(() => {
+                        console.log("topic ids saved");
+                        sendResponse({ status: "ok" })
+                    })
+                    .catch(err => sendResponse({ status: "error", error: err }));
+                break;
+            default:
+                break;
+        }
+        return true;
+    }
+);
+
+// нужно чтобы отделить только топики, от прилепленных тем и прочего
+markTopicTr();
+markVisitedTopics();
