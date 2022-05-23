@@ -1,6 +1,15 @@
 const API_BASE = process.env.API_BASE;
 
-async function doPost(endpoint, payload) {
+type TopicsData = {
+    ids: number[]
+}
+
+export type Topic = {
+    id: number,
+    title?:string
+}
+
+async function doPost(endpoint:string, payload:any): Promise<Response> {
     
     // TODO get from config
     const {AUTH_TOKEN} = await chrome.storage.sync.get(); 
@@ -8,7 +17,9 @@ async function doPost(endpoint, payload) {
     if (!AUTH_TOKEN) {
         throw new Error("Invalid auth token");
     }
-    return await fetch(new URL(endpoint, API_BASE), {
+    const url = new URL(endpoint, API_BASE);
+
+    return await fetch(url.toString(), {
         method: "POST",
         body: JSON.stringify(payload),
         headers: {
@@ -21,7 +32,7 @@ async function doPost(endpoint, payload) {
 /**
  * Сохраняет информацию о посещенном топике
  */
- export async function saveTopicIds(topicsData) {
+ export async function saveTopicIds(topicsData:Topic[]):Promise<void> {
     
     const resp = await doPost("save-links", topicsData);
 
@@ -32,7 +43,8 @@ async function doPost(endpoint, payload) {
     }
 }
 
-export async function getVisitedTopics(topicIds) {
+export async function getVisitedTopics(topicIds:number[]):Promise<number[]> {
+    
     const data = {
         ids: topicIds
     }
@@ -44,7 +56,7 @@ export async function getVisitedTopics(topicIds) {
         throw new Error(error)
     }
 
-    const fetchData = await resp.json();
+    const fetchData = await resp.json() as TopicsData;
 
-    return fetchData.ids;
+    return fetchData.ids
 }

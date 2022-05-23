@@ -11,11 +11,11 @@ const dotenvInstance = new Dotenv();
 module.exports = {
   mode: 'production',
   entry: {
-    background: './src/background.js',
-    topicScript: './src/topicScript',
-    listScript: './src/listScript.js',
-    popup: './src/popup.js',
-    options: './src/options.js',
+    background: './src/background.ts',
+    topicScript: './src/topicScript.ts',
+    listScript: './src/listScript.ts',
+    popup: './src/popup.ts',
+    options: './src/options.ts',
   },
   module: {
     rules: [
@@ -23,7 +23,15 @@ module.exports = {
         test: /\.css$/,
         use: [MiniCssExtractPlugin.loader, 'css-loader'],
       },
+      {
+        test: /\.tsx?$/,
+        use: 'ts-loader',
+        exclude: /node_modules/,
+      },
     ],
+  },
+  resolve: {
+    extensions: ['.tsx', '.ts', '.js'],
   },
   output: {
     filename: '[name].js',

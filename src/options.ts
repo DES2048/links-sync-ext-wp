@@ -1,8 +1,8 @@
 // TODO get save from config
 const CONFIG_AUTH_TOKEN = "AUTH_TOKEN";
 
-const apiTokenInput = document.getElementById("apiTokenInput");
-const saveButton = document.getElementById("saveButton");
+const apiTokenInput = document.getElementById("apiTokenInput")! as HTMLInputElement;
+const saveButton = document.getElementById("saveButton")!;
 
 saveButton.addEventListener("click", ()=> {
     const apiTokenVal = apiTokenInput.value.trim();

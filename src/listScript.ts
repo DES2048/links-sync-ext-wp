@@ -9,12 +9,12 @@ import './list.css';
  * Обертка над querySelectorAll, только возвращающая Array
  * @returns {Array<HTMLElement>}
  */
-function querySelectorAllArray(querySelector) {
+function querySelectorAllArray(querySelector:string):HTMLElement[] {
     return [].slice.call(document.querySelectorAll(querySelector))
 }
 
 function getTopicIdsFromPage() {
-    return [].map.call(document.querySelectorAll("a.torTopic"), (el) => {
+    return [].map.call(document.querySelectorAll("a.torTopic"), (el:HTMLAnchorElement) => {
         return getTopicIdFromUrl(el.href)
     });
 }
@@ -52,7 +52,7 @@ function getTopicElementsFromPage() {
  * потом можно было найти только сами топики, без закрепленного и объявлений и пр
  */
 function markTopicTr() {
-    const topicSepTd = [].find.call(document.querySelectorAll("td.topicSep"), (el) => {
+    const topicSepTd = [].find.call(document.querySelectorAll("td.topicSep"), (el:HTMLElement) => {
         return el.innerText == "Топики"
     });
 
@@ -69,7 +69,7 @@ function markTopicTr() {
  */
 function markVisitedTopics() {
    
-    const links = getTopicElementsFromPage()
+    const links = getTopicElementsFromPage() as HTMLAnchorElement[]
 
     const linksWithIds = links.map((el => {
         return {
@@ -99,7 +99,7 @@ function openAllTopics() {
     const links = getTopicElementsFromPage()
         .filter(elem => !elem.classList.contains("_visited"));
 
-    links.forEach((el,idx) => setTimeout(()=>window.open(el.href), idx*500));
+    links.forEach((el:HTMLAnchorElement,idx) => setTimeout(()=>window.open(el.href), idx*500));
 }
 
 chrome.runtime.onMessage.addListener(
@@ -110,7 +110,7 @@ chrome.runtime.onMessage.addListener(
                 openAllTopics();
                 break;
             case "saveAllTopics":
-                const topicElems = getTopicElementsFromPage();
+                const topicElems = getTopicElementsFromPage() as HTMLAnchorElement[];
 
                 if (!topicElems.length) {
                     return

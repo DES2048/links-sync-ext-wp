@@ -1,4 +1,4 @@
-import {SAVE_TOPIC, STATUS_ERR, STATUS_OK} from './message_types.js';
+import {SAVE_TOPIC, STATUS_ERR, STATUS_OK} from './message_types';
 
 const contDomain = process.env.CONTENT_DOMAIN;
 
@@ -23,7 +23,7 @@ chrome.runtime.onInstalled.addListener(function (details) {
     });
 });
 
-function setBadge(color, text, tabId) {
+function setBadge(color:string, text:string, tabId:number) {
     chrome.action.setBadgeBackgroundColor(
         {color, tabId}
     );
@@ -33,11 +33,11 @@ function setBadge(color, text, tabId) {
     })
 }
 
-function setBadgeOk(tabId) {
+function setBadgeOk(tabId:number) {
     setBadge("green", "ok", tabId);
 }
 
-function setBadgeErr(tabId) {
+function setBadgeErr(tabId:number) {
     setBadge("red", "err", tabId);
 }
 
@@ -46,10 +46,14 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     switch (message.type) {
         case SAVE_TOPIC:
             if(message.status == STATUS_OK) {
-                setBadgeOk(sender.tab.id);
+                if (sender.tab && sender.tab.id){    
+                    setBadgeOk(sender.tab.id);
+                }
                 console.log(message.topicId, "saved");
             } else if (message.status == STATUS_ERR) {
-                setBadgeErr(sender.tab.id);
+                if (sender.tab && sender.tab.id){    
+                    setBadgeErr(sender.tab.id);
+                } 
             }
             break;  
         default:

@@ -1,0 +1,12 @@
+{
+    "compilerOptions": {
+      "noImplicitAny": true,
+      "strictNullChecks": true,
+      "module": "es6",
+      "target": "es5",
+      "jsx": "preserve",
+      "allowJs": true,
+      "moduleResolution": "node"
+    },
+    "include": ["src/**/*"],
+}

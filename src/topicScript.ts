@@ -1,10 +1,10 @@
-import {getTopicIdFromUrl} from './utils.js';
+import {getTopicIdFromUrl} from './utils';
 import {SAVE_TOPIC, STATUS_OK, STATUS_ERR} from './message_types';
 import {saveTopicIds} from './api'
 
 console.log("topic script injected");
 
-function sendTopicSaveOk(topicId) {
+function sendTopicSaveOk(topicId:number) {
     chrome.runtime.sendMessage({
         type: SAVE_TOPIC,
         status: STATUS_OK,
@@ -12,7 +12,7 @@ function sendTopicSaveOk(topicId) {
     });
 }
 
-function sendTopicSaveErr(topicId, error) {
+function sendTopicSaveErr(topicId:number|null, error:string) {
     chrome.runtime.sendMessage({
         type: SAVE_TOPIC,
         status: STATUS_ERR,
@@ -32,7 +32,7 @@ function saveTopicData() {
         return
     }
 
-    const topicTitleElem = document.querySelector("#topic-title");
+    const topicTitleElem = document.querySelector("#topic-title") as HTMLElement;
 
     if (!topicTitleElem) {
         sendTopicSaveErr(topicId, "Cant'find topic title in the page")

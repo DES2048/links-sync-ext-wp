@@ -5,10 +5,11 @@ import { OPEN_ALL_TOPICS } from './message_types';
 import './popup.css';
 
 // elems
-const actionsDiv = document.getElementById("actions");
-const saveTopicBtn = document.getElementById("saveTopicId");
+const actionsDiv = document.getElementById("actions")!;
+const saveTopicBtn = document.getElementById("saveTopicId")!;
+let saveAllTopicsBtn:HTMLButtonElement|null = null;
 
-const errorsCont = document.getElementById("errors");
+const errorsCont = document.getElementById("errors")!;
 
 
 // functions
@@ -16,8 +17,8 @@ function clearErrors() {
     errorsCont.innerHTML = ""
 }
 
-function displayErrors(errors) {
-    errorsCont.innerHTML = errors
+function displayErrors(error:string) {
+    errorsCont.innerHTML = error;
 }
 
 /**
@@ -28,7 +29,7 @@ async function checkTopicAlreadySaved() {
     const tabUrl = await getActiveTabUrl();
 
     // get topic id from url
-    const topicId = getTopicIdFromUrl(tabUrl);
+    const topicId = getTopicIdFromUrl(tabUrl!);
 
     getVisitedTopics([topicId])
         .then(data=>{
@@ -68,17 +69,20 @@ saveTopicBtn.addEventListener("click", async ()=> {
 });
 */
 
-function sendMessageToActiveTab(payload, response_cb) {
+function sendMessageToActiveTab(payload:any, response_cb?:(response:any)=>void) {
     chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
-        chrome.tabs.sendMessage(tabs[0].id, payload, response_cb);
+        chrome.tabs.sendMessage(tabs[0]?.id!, payload, response_cb);
       });
 }
 
 function sendSaveAllTopicsMessage() {
     chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
-        chrome.tabs.sendMessage(tabs[0].id, {type: "saveAllTopics"}, function(response) {
+        chrome.tabs.sendMessage(tabs[0]?.id!, {type: "saveAllTopics"}, function(response) {
           if (response.status === "ok") {
-              saveAllTopicsBtn.innerHTML="Saved!"
+              if(saveAllTopicsBtn){
+                saveAllTopicsBtn.innerHTML="Saved!"
+              }
+             
           } else {
               displayErrors(response.error.message);
           }
@@ -96,7 +100,7 @@ async function renderUI() {
     const topicListRe = /forum\/viewforum.php/
     let tabUrl = await getActiveTabUrl();
 
-    const isTopicList = topicListRe.test(tabUrl)
+    const isTopicList = topicListRe.test(tabUrl!)
     
     console.log("tab url", tabUrl);
     console.log(isTopicList);
