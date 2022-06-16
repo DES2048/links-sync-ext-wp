@@ -8,15 +8,15 @@
     "content_scripts": [
         {
             "matches": [ 
-				      "https://{{content_domain}}/forum/viewtopic.php?t=*"
+				      "*://{{content_domain}}/forum/viewtopic.php?t=*"
 			      ],
             "js": ["topicScript.js"] 
         },
         {
             "matches": [ 
-              "https://{{content_domain}}/forum/viewforum.php?*",
-              "https://{{content_domain}}/forum/search.php*",
-              "https://{{content_domain}}/forum/tracker.php*"
+              "*://{{content_domain}}/forum/viewforum.php?*",
+              "*://{{content_domain}}/forum/search.php*",
+              "*://{{content_domain}}/forum/tracker.php*"
             ],
             "js": ["listScript.js"],
             "css": ["listScript.css"] 

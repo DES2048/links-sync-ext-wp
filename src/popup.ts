@@ -97,7 +97,7 @@ function sendSaveAllTopicsMessage() {
  */
 async function renderUI() {
     // проверим что это список топиков
-    const topicListRe = /forum\/viewforum.php/
+    const topicListRe = /forum\/(tracker|viewforum|search).php/
     let tabUrl = await getActiveTabUrl();
 
     const isTopicList = topicListRe.test(tabUrl!)

@@ -6,7 +6,7 @@ const showActionRule = {
     conditions: [
         new chrome.declarativeContent.PageStateMatcher({
             pageUrl: {
-                urlMatches: `https://${contDomain}/forum/(viewforum|tracker|viewtopic).php`
+                urlMatches: `https?://${contDomain}/forum/(viewforum|tracker|viewtopic).php`
             },
         }),
     ],
