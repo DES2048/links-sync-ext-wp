@@ -1,22 +1,20 @@
 import {getTopicIdFromUrl} from './utils';
-import {SAVE_TOPIC, STATUS_OK, STATUS_ERR} from './message_types';
+import {SAVE_TOPIC, STATUS_OK, STATUS_ERR, sendMessage} from './message';
 import {saveTopicIds} from './api'
 
-console.log("topic script injected");
-
 function sendTopicSaveOk(topicId:number) {
-    chrome.runtime.sendMessage({
+    sendMessage({
         type: SAVE_TOPIC,
         status: STATUS_OK,
-        topicId
+        payload: {topicId}
     });
 }
 
 function sendTopicSaveErr(topicId:number|null, error:string) {
-    chrome.runtime.sendMessage({
+    sendMessage({
         type: SAVE_TOPIC,
         status: STATUS_ERR,
-        topicId,
+        payload: {topicId},
         error: error
     });
 }

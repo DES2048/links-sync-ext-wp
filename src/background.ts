@@ -1,4 +1,4 @@
-import {SAVE_TOPIC, STATUS_ERR, STATUS_OK} from './message_types';
+import {Message, STATUS_ERR, STATUS_OK} from './message';
 
 const contDomain = process.env.CONTENT_DOMAIN;
 
@@ -42,19 +42,17 @@ function setBadgeErr(tabId:number) {
 }
 
 // messaging
-chrome.runtime.onMessage.addListener((message, sender, reply) => {
-    switch (message.type) {
-        case SAVE_TOPIC:
-            if(message.status == STATUS_OK) {
-                if (sender.tab && sender.tab.id){    
-                    setBadgeOk(sender.tab.id);
-                }
-                console.log(message.topicId, "saved");
-            } else if (message.status == STATUS_ERR) {
-                if (sender.tab && sender.tab.id){    
-                    setBadgeErr(sender.tab.id);
-                } 
+chrome.runtime.onMessage.addListener((message:Message, sender, reply) => {
+    switch (message.status) {
+        case STATUS_OK:
+            if (sender.tab && sender.tab.id){    
+                setBadgeOk(sender.tab.id);
             }
+            break;
+        case STATUS_ERR:
+            if (sender.tab && sender.tab.id){    
+                setBadgeErr(sender.tab.id);
+            } 
             break;  
         default:
             break;

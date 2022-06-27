@@ -1,6 +1,6 @@
 import { saveTopicIds, getVisitedTopics } from './api';
 import {getTopicIdFromUrl} from './utils';
-import {OPEN_ALL_TOPICS} from './message_types';
+import {OPEN_ALL_TOPICS, sendMessage, STATUS_ERR, STATUS_OK} from './message';
 import './list.css';
 
 // TODO refactor
@@ -92,7 +92,18 @@ function markVisitedTopics() {
                     link.elem.classList.add("_visited");
                 }
             }
-        }).catch(err => console.error(err));
+            sendMessage({
+                type: "FETCH_IDS",
+                status: STATUS_OK,
+            });
+        }).catch((err:Error) => {
+            console.error(err);
+            sendMessage({
+                type: "FETCH_IDS",
+                status: STATUS_ERR,
+                error: err.message
+            });
+        });
 }
 
 function openAllTopics() {

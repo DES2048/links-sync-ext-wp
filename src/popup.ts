@@ -1,6 +1,6 @@
 import { getVisitedTopics } from './api';
 import {getActiveTabUrl, getTopicIdFromUrl} from './utils';
-import { OPEN_ALL_TOPICS } from './message_types';
+import { OPEN_ALL_TOPICS } from './message';
 
 import './popup.css';
 
