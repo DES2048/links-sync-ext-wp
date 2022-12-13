@@ -6,13 +6,14 @@ import './popup.css';
 
 // elems
 const actionsDiv = document.getElementById("actions")!;
+// TODO to render ui
 const saveTopicBtn = document.getElementById("saveTopicId")!;
-let saveAllTopicsBtn:HTMLButtonElement|null = null;
 
 const errorsCont = document.getElementById("errors")!;
 
 
 // functions
+
 function clearErrors() {
     errorsCont.innerHTML = ""
 }
@@ -69,44 +70,37 @@ saveTopicBtn.addEventListener("click", async ()=> {
 });
 */
 
+// messaging
+
+/**
+ * send message to active tab 
+ */
 function sendMessageToActiveTab(payload:any, response_cb?:(response:any)=>void) {
     chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
         chrome.tabs.sendMessage(tabs[0]?.id!, payload, response_cb);
       });
 }
 
-function sendSaveAllTopicsMessage() {
-    chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
-        chrome.tabs.sendMessage(tabs[0]?.id!, {type: "saveAllTopics"}, function(response) {
-          if (response.status === "ok") {
-              if(saveAllTopicsBtn){
-                saveAllTopicsBtn.innerHTML="Saved!"
-              }
-             
-          } else {
-              displayErrors(response.error.message);
-          }
-        });
-      });
+/**
+ * Проверяет что текущая вкладка-это список топиков
+ */
+async function isTopicsList(): Promise<boolean> {
+    // проверим что это список топиков
+    const topicListRe = /forum\/(tracker|viewforum|search).php/
+    let tabUrl = await getActiveTabUrl();
+
+    return topicListRe.test(tabUrl!)
 }
-
-
 
 /**
  * Формирует UI в popup
  */
 async function renderUI() {
-    // проверим что это список топиков
-    const topicListRe = /forum\/(tracker|viewforum|search).php/
-    let tabUrl = await getActiveTabUrl();
-
-    const isTopicList = topicListRe.test(tabUrl!)
     
-    console.log("tab url", tabUrl);
-    console.log(isTopicList);
-
+    const isTopicList =  await isTopicsList()
+    // topics list ui
     if (isTopicList) {
-        // open all topics
+        // open all topics button
         const openAllTopics = document.createElement("button")
         openAllTopics.innerText = "Open topics"
         
@@ -116,14 +110,44 @@ async function renderUI() {
 
         actionsDiv.append(openAllTopics);
 
-        // save all topics
+        // save non visited topics buton
+        const saveNonVisitedTopicsBtn = document.createElement("button");
+        saveNonVisitedTopicsBtn.innerText = "Save non visited topics";
+
+        saveNonVisitedTopicsBtn.addEventListener("click", ()=>{
+            clearErrors();
+        
+            sendMessageToActiveTab({type: "saveNonVisitedTopics"}, function(response) {
+                if (response.status === "ok") {
+                    if(saveNonVisitedTopicsBtn){
+                      saveNonVisitedTopicsBtn.innerHTML="Saved!"
+                    }
+                   
+                } else {
+                    displayErrors(response.error.message);
+                }
+            })
+        
+        });
+        actionsDiv.append(saveNonVisitedTopicsBtn)
+        
+        // save all topics button
         const saveAllTopicsBtn = document.createElement("button");
         saveAllTopicsBtn.innerText = "Save all topics";
 
         saveAllTopicsBtn.addEventListener("click", ()=>{
             clearErrors();
         
-            sendSaveAllTopicsMessage();
+            sendMessageToActiveTab({type: "saveAllTopics"}, function(response) {
+                if (response.status === "ok") {
+                    if(saveAllTopicsBtn){
+                      saveAllTopicsBtn.innerHTML="Saved!"
+                    }
+                   
+                } else {
+                    displayErrors(response.error.message);
+                }
+            })
         
         });
 

@@ -1,6 +1,6 @@
 import { saveTopicIds, getVisitedTopics } from './api';
-import {getTopicIdFromUrl} from './utils';
-import {OPEN_ALL_TOPICS, sendMessage, STATUS_ERR, STATUS_OK} from './message';
+import { getTopicIdFromUrl } from './utils';
+import { OPEN_ALL_TOPICS, sendMessage, STATUS_ERR, STATUS_OK } from './message';
 import './list.css';
 
 // TODO refactor
@@ -9,12 +9,12 @@ import './list.css';
  * Обертка над querySelectorAll, только возвращающая Array
  * @returns {Array<HTMLElement>}
  */
-function querySelectorAllArray(querySelector:string):HTMLElement[] {
+function querySelectorAllArray(querySelector: string): HTMLElement[] {
     return [].slice.call(document.querySelectorAll(querySelector))
 }
 
 function getTopicIdsFromPage() {
-    return [].map.call(document.querySelectorAll("a.torTopic"), (el:HTMLAnchorElement) => {
+    return [].map.call(document.querySelectorAll("a.torTopic"), (el: HTMLAnchorElement) => {
         return getTopicIdFromUrl(el.href)
     });
 }
@@ -25,7 +25,7 @@ function getTopicIdsFromPage() {
  * @returns {Array<HTMLAnchorElement>}
  */
 function getTopicElementsFromPage() {
-     // gather links elements
+    // gather links elements
     // try for tLink class
     let links = querySelectorAllArray("a.tLink")
 
@@ -52,7 +52,7 @@ function getTopicElementsFromPage() {
  * потом можно было найти только сами топики, без закрепленного и объявлений и пр
  */
 function markTopicTr() {
-    const topicSepTd = [].find.call(document.querySelectorAll("td.topicSep"), (el:HTMLElement) => {
+    const topicSepTd = [].find.call(document.querySelectorAll("td.topicSep"), (el: HTMLElement) => {
         return el.innerText == "Топики"
     });
 
@@ -68,7 +68,7 @@ function markTopicTr() {
  * и помечает их
  */
 function markVisitedTopics() {
-   
+
     const links = getTopicElementsFromPage() as HTMLAnchorElement[]
 
     const linksWithIds = links.map((el => {
@@ -96,7 +96,7 @@ function markVisitedTopics() {
                 type: "FETCH_IDS",
                 status: STATUS_OK,
             });
-        }).catch((err:Error) => {
+        }).catch((err: Error) => {
             console.error(err);
             sendMessage({
                 type: "FETCH_IDS",
@@ -106,48 +106,92 @@ function markVisitedTopics() {
         });
 }
 
+/**
+ * Находит все непосещенные топики и открывает их в новых окнах
+ */
 function openAllTopics() {
     const links = getTopicElementsFromPage()
         .filter(elem => !elem.classList.contains("_visited"));
 
-    links.forEach((el:HTMLAnchorElement,idx) => setTimeout(()=>window.open(el.href), idx*500));
+    links.forEach((el: HTMLAnchorElement, idx) => setTimeout(() => {
+        const popup = window.open(el.href);
+        popup?.blur();
+        window.focus();
+    }, idx * 500));
 }
 
-chrome.runtime.onMessage.addListener(
-    function (request, sender, sendResponse) {
-        
-        switch (request.type) {
-            case OPEN_ALL_TOPICS:
-                openAllTopics();
-                break;
-            case "saveAllTopics":
-                const topicElems = getTopicElementsFromPage() as HTMLAnchorElement[];
+function saveAllTopics() {
+    const topicElems = getTopicElementsFromPage() as HTMLAnchorElement[];
 
-                if (!topicElems.length) {
-                    return
-                }
-    
-                const topicData = topicElems.map(el=>{
-                    return {
-                        id: getTopicIdFromUrl(el.href),
-                        title: el.innerText
-                    }
-                })
-    
-                saveTopicIds(topicData)
-                    .then(() => {
+    if (!topicElems.length) {
+        return
+    }
+
+    const topicData = topicElems.map(el => {
+        return {
+            id: getTopicIdFromUrl(el.href),
+            title: el.innerText
+        }
+    })
+
+    return saveTopicIds(topicData);
+}
+
+function saveNonVisitedTopics() {
+    let topicElems = getTopicElementsFromPage() as HTMLAnchorElement[];
+
+    topicElems =topicElems.filter(elem=>{
+        return !elem.classList.contains("_visited")
+    })
+
+    if (!topicElems.length) {
+        return
+    }
+
+    const topicData = topicElems.map(el => {
+        return {
+            id: getTopicIdFromUrl(el.href),
+            title: el.innerText
+        }
+    })
+
+    return saveTopicIds(topicData);
+}
+
+function registerMessageListener() {
+
+    chrome.runtime.onMessage.addListener(
+        function (request, sender, sendResponse) {
+
+            switch (request.type) {
+                case OPEN_ALL_TOPICS:
+                    openAllTopics();
+                    break;
+                case "saveAllTopics":
+                    saveAllTopics()! 
+                        .then(() => {
                         console.log("topic ids saved");
                         sendResponse({ status: "ok" })
                     })
-                    .catch(err => sendResponse({ status: "error", error: err }));
-                break;
-            default:
-                break;
+                    .catch(err => sendResponse({ status: "error", error: err }))
+                    break;
+                case "saveNonVisitedTopics":
+                    saveNonVisitedTopics()! 
+                        .then(() => {
+                        console.log("topic ids saved");
+                        sendResponse({ status: "ok" })
+                    })
+                    .catch(err => sendResponse({ status: "error", error: err }))
+                    break;
+                default:
+                    break;
+            }
+            return true;
         }
-        return true;
-    }
-);
+    );
+}
 
+registerMessageListener();
 // нужно чтобы отделить только топики, от прилепленных тем и прочего
 markTopicTr();
 markVisitedTopics();
