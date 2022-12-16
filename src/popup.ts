@@ -71,7 +71,6 @@ saveTopicBtn.addEventListener("click", async ()=> {
 */
 
 // messaging
-
 /**
  * send message to active tab 
  */
@@ -80,6 +79,7 @@ function sendMessageToActiveTab(payload:any, response_cb?:(response:any)=>void) 
         chrome.tabs.sendMessage(tabs[0]?.id!, payload, response_cb);
       });
 }
+
 
 /**
  * Проверяет что текущая вкладка-это список топиков

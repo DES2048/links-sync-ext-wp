@@ -1,4 +1,4 @@
-const MSG_SAVE_TOPIC_DATA = "SAVE_TOPIC_DATA";
+// const MSG_SAVE_TOPIC_DATA = "SAVE_TOPIC_DATA";
 
 export async function getActiveTabUrl() {
     let queryOptions = { active: true, currentWindow: true };

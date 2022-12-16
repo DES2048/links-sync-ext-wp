@@ -14,7 +14,7 @@ module.exports = {
     background: './src/background.ts',
     topicScript: './src/topicScript.ts',
     listScript: './src/listScript.ts',
-    popup: './src/popup.ts',
+    popup: './src/Popup/index.tsx',
     options: './src/options.ts',
   },
   module: {
@@ -46,7 +46,7 @@ module.exports = {
     new CopyPlugin({
       patterns: [
           "src/options.html",
-          "src/popup.html",
+          "src/Popup/popup.html",
           {
             from: "src/manifest.json",
             transform(content, from) {
