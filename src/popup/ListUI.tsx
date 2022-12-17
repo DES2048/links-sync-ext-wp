@@ -1,10 +1,12 @@
-import React from "react";
+import React, {useState } from "react";
 import { MessageType } from "../message";
+import OpenTopicsOptions from "./OpenTopicsOptions";
 import { NotifyProvider } from "./Popup";
 
 /**
  * send message to active tab 
  */
+// TODO payload type
 function sendMessageToActiveTab(payload:any, response_cb?:(response:any)=>void) {
     chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
         chrome.tabs.sendMessage(tabs[0]?.id!, payload, response_cb);
@@ -18,6 +20,7 @@ export interface ListUIProps extends NotifyProvider {
 export default function ListUI(props: ListUIProps) {
     
     const {setError, setInfo} = props;
+    const [topicsCount, setTopicsCount] = useState<number>()
 
     // events
     const onSaveNonVisited = () =>{
@@ -50,8 +53,11 @@ export default function ListUI(props: ListUIProps) {
 
     return (
         <>
-        <button onClick={() =>
-            sendMessageToActiveTab({ type:MessageType.OpenAllTopics })}>Open topics</button>
+        <div>
+            <button onClick={() =>
+                sendMessageToActiveTab({ type:MessageType.OpenAllTopics, topicsCount })}>Open topics</button>
+            <OpenTopicsOptions topicsCount={topicsCount} setTopicsCount={setTopicsCount}/>
+        </div>
         <button onClick={onSaveNonVisited}>Save non visited topics</button>
         <button onClick={onSaveAllTopics}>Save all topics</button>
         </>

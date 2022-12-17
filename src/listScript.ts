@@ -114,10 +114,13 @@ function markVisitedTopics() {
 
 /**
  * Находит все непосещенные топики и открывает их в новых окнах
+ * но не больше чем в topicsCount
  */
-function openAllTopics() {
+// TODO timeout to settings
+function openAllTopics(topicsCount?:number) {
     const links = getTopicElementsFromPage()
-        .filter(elem => !elem.classList.contains("_visited"));
+        .filter(elem => !elem.classList.contains("_visited"))
+        .slice(0, topicsCount);
 
     links.forEach((el: HTMLAnchorElement, idx) => setTimeout(() => {
         const popup = window.open(el.href);
@@ -171,7 +174,7 @@ function registerMessageListener() {
 
             switch (request.type) {
                 case MessageType.OpenAllTopics:
-                    openAllTopics();
+                    openAllTopics(request.topicsCount);
                     break;
                 case MessageType.SaveAllTopics:
                     saveAllTopics()! 
