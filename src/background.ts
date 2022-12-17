@@ -1,4 +1,4 @@
-import {Message, STATUS_ERR, STATUS_OK} from './message';
+import {Message, MessageStatus, MessageType} from './message';
 
 const contDomain = process.env.CONTENT_DOMAIN;
 
@@ -44,12 +44,21 @@ function setBadgeErr(tabId:number) {
 // messaging
 chrome.runtime.onMessage.addListener((message:Message, sender, reply) => {
     switch (message.status) {
-        case STATUS_OK:
-            if (sender.tab && sender.tab.id){    
-                setBadgeOk(sender.tab.id);
+        case MessageStatus.Ok:
+            if (sender.tab && sender.tab.id){
+                if (message.type === MessageType.FetchTopicIds) {
+                    if(message.payload && message.payload.newTopicsCount > 0) {
+                        setBadge("green", message.payload.newTopicsCount.toString(), sender.tab.id);
+                    } else {
+                        setBadgeOk(sender.tab.id);
+                    }
+                } else {
+                    setBadgeOk(sender.tab.id);
+                }    
+                
             }
             break;
-        case STATUS_ERR:
+        case MessageStatus.Error:
             if (sender.tab && sender.tab.id){    
                 setBadgeErr(sender.tab.id);
             } 

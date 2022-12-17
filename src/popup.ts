@@ -1,6 +1,6 @@
 import { getVisitedTopics } from './api';
 import {getActiveTabUrl, getTopicIdFromUrl} from './utils';
-import { OPEN_ALL_TOPICS } from './message';
+import { MessageType } from './message';
 
 import './popup.css';
 
@@ -105,7 +105,7 @@ async function renderUI() {
         openAllTopics.innerText = "Open topics"
         
         openAllTopics.addEventListener("click", () => {
-            sendMessageToActiveTab({ type:OPEN_ALL_TOPICS })
+            sendMessageToActiveTab({ type:MessageType.OpenAllTopics })
         });
 
         actionsDiv.append(openAllTopics);
@@ -117,7 +117,7 @@ async function renderUI() {
         saveNonVisitedTopicsBtn.addEventListener("click", ()=>{
             clearErrors();
         
-            sendMessageToActiveTab({type: "saveNonVisitedTopics"}, function(response) {
+            sendMessageToActiveTab({type: MessageType.SaveNonVisitedTopics}, function(response) {
                 if (response.status === "ok") {
                     if(saveNonVisitedTopicsBtn){
                       saveNonVisitedTopicsBtn.innerHTML="Saved!"
@@ -138,7 +138,7 @@ async function renderUI() {
         saveAllTopicsBtn.addEventListener("click", ()=>{
             clearErrors();
         
-            sendMessageToActiveTab({type: "saveAllTopics"}, function(response) {
+            sendMessageToActiveTab({type: MessageType.SaveAllTopics}, function(response) {
                 if (response.status === "ok") {
                     if(saveAllTopicsBtn){
                       saveAllTopicsBtn.innerHTML="Saved!"

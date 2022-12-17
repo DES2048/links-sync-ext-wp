@@ -1,7 +1,15 @@
-export const SAVE_TOPIC = "SAVE_TOPIC";
-export const OPEN_ALL_TOPICS = "OPEN_ALL_TOPICS";
-export const STATUS_OK = "OK";
-export const STATUS_ERR = "ERROR";
+export enum MessageType {
+    SaveTopic = "SAVE_TOPIC",
+    SaveAllTopics = "SAVE_All_TOPICS",
+    SaveNonVisitedTopics = "SAVE_NON_VISITED_TOPICS",
+    OpenAllTopics = "OPEN_ALL_TOPICS",
+    FetchTopicIds = "FETCH_IDS"
+}
+
+export enum MessageStatus {
+    Ok = "OK",
+    Error = "Error"
+}
 
 export interface Message {
     type: string,
@@ -9,7 +17,9 @@ export interface Message {
     payload?: any
     error?: any
 }
-
+export function setBadgeText(text:string) {
+    ;;;
+}
 export function sendMessage(msg:Message) {
     chrome.runtime.sendMessage(msg);
 }

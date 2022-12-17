@@ -1,19 +1,19 @@
 import {getTopicIdFromUrl} from './utils';
-import {SAVE_TOPIC, STATUS_OK, STATUS_ERR, sendMessage} from './message';
+import {MessageType, MessageStatus, sendMessage} from './message';
 import {saveTopicIds} from './api'
 
 function sendTopicSaveOk(topicId:number) {
     sendMessage({
-        type: SAVE_TOPIC,
-        status: STATUS_OK,
+        type: MessageType.SaveTopic,
+        status: MessageStatus.Ok,
         payload: {topicId}
     });
 }
 
 function sendTopicSaveErr(topicId:number|null, error:string) {
     sendMessage({
-        type: SAVE_TOPIC,
-        status: STATUS_ERR,
+        type: MessageType.SaveTopic,
+        status: MessageStatus.Error,
         payload: {topicId},
         error: error
     });

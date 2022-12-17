@@ -1,6 +1,6 @@
 import { saveTopicIds, getVisitedTopics } from './api';
 import { getTopicIdFromUrl } from './utils';
-import { OPEN_ALL_TOPICS, sendMessage, STATUS_ERR, STATUS_OK } from './message';
+import { MessageType, sendMessage, MessageStatus } from './message';
 import './list.css';
 
 // TODO refactor
@@ -87,20 +87,26 @@ function markVisitedTopics() {
             // for all links enforce visited style
             const visited = new Set(data)
 
+            let newTopicsCount = 0;
             for (let link of linksWithIds) {
                 if (visited.has(link.topicId)) {
                     link.elem.classList.add("_visited");
+                } else {
+                    newTopicsCount++
                 }
             }
             sendMessage({
-                type: "FETCH_IDS",
-                status: STATUS_OK,
+                type: MessageType.FetchTopicIds,
+                status: MessageStatus.Ok,
+                payload: {
+                    newTopicsCount
+                }
             });
         }).catch((err: Error) => {
             console.error(err);
             sendMessage({
-                type: "FETCH_IDS",
-                status: STATUS_ERR,
+                type: MessageType.FetchTopicIds,
+                status: MessageStatus.Error,
                 error: err.message
             });
         });
@@ -164,10 +170,10 @@ function registerMessageListener() {
         function (request, sender, sendResponse) {
 
             switch (request.type) {
-                case OPEN_ALL_TOPICS:
+                case MessageType.OpenAllTopics:
                     openAllTopics();
                     break;
-                case "saveAllTopics":
+                case MessageType.SaveAllTopics:
                     saveAllTopics()! 
                         .then(() => {
                         console.log("topic ids saved");
@@ -175,7 +181,7 @@ function registerMessageListener() {
                     })
                     .catch(err => sendResponse({ status: "error", error: err }))
                     break;
-                case "saveNonVisitedTopics":
+                case MessageType.SaveNonVisitedTopics:
                     saveNonVisitedTopics()! 
                         .then(() => {
                         console.log("topic ids saved");

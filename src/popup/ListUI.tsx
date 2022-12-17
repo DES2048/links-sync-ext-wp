@@ -1,5 +1,5 @@
 import React from "react";
-import { OPEN_ALL_TOPICS } from "../message";
+import { MessageType } from "../message";
 import { NotifyProvider } from "./Popup";
 
 /**
@@ -24,7 +24,7 @@ export default function ListUI(props: ListUIProps) {
         setError("")
         setInfo("Saving non visited topics...")
 
-        sendMessageToActiveTab({type: "saveNonVisitedTopics"}, function(response) {
+        sendMessageToActiveTab({type: MessageType.SaveNonVisitedTopics}, function(response) {
             if (response.status === "ok") {
                 setInfo("Non visited topics saved!")               
             } else {
@@ -38,7 +38,7 @@ export default function ListUI(props: ListUIProps) {
         setError("");
         setInfo("Saving all topics...")
 
-        sendMessageToActiveTab({type: "saveAllTopics"}, function(response) {
+        sendMessageToActiveTab({type: MessageType.SaveAllTopics}, function(response) {
             if (response.status === "ok") {
                 setInfo("All topics saved!")
             } else {
@@ -51,7 +51,7 @@ export default function ListUI(props: ListUIProps) {
     return (
         <>
         <button onClick={() =>
-            sendMessageToActiveTab({ type:OPEN_ALL_TOPICS })}>Open topics</button>
+            sendMessageToActiveTab({ type:MessageType.OpenAllTopics })}>Open topics</button>
         <button onClick={onSaveNonVisited}>Save non visited topics</button>
         <button onClick={onSaveAllTopics}>Save all topics</button>
         </>
