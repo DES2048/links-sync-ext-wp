@@ -9,13 +9,14 @@ const dotenvInstance = new Dotenv();
 
 
 module.exports = {
+  devtool: "source-map",
   mode: 'production',
   entry: {
     background: './src/background.ts',
     topicScript: './src/topicScript.ts',
     listScript: './src/listScript.ts',
     popup: './src/Popup/index.tsx',
-    options: './src/options.ts',
+    options: './src/options/index.tsx',
   },
   module: {
     rules: [
@@ -45,7 +46,7 @@ module.exports = {
     dotenvInstance,
     new CopyPlugin({
       patterns: [
-          "src/options.html",
+          "src/options/options.html",
           "src/Popup/popup.html",
           {
             from: "src/manifest.json",
