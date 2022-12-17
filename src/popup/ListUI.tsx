@@ -24,6 +24,10 @@ export default function ListUI(props: ListUIProps) {
 
     // events
     const onSaveNonVisited = () =>{
+        if (!confirm("Are you sure for saving non visited topics?")) {
+            return
+        }
+
         setError("")
         setInfo("Saving non visited topics...")
 
@@ -38,6 +42,9 @@ export default function ListUI(props: ListUIProps) {
     }
 
     const onSaveAllTopics = ()=>{
+        if (!confirm("Are you sure for saving ALL topics?")) {
+            return
+        }
         setError("");
         setInfo("Saving all topics...")
 
