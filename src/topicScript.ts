@@ -49,7 +49,13 @@ function saveTopicData() {
         .catch(err => sendTopicSaveErr(topicId, err.message))
 
 }
+function entry() {
+    // scroll to header of topic
+    document.querySelector(".post-user-message>span")?.scrollIntoView();
 
-saveTopicData();
+    // save topic data
+    saveTopicData();
+}
 
+entry();
 
