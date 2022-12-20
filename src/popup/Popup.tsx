@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
-import {getActiveTabUrl} from '../utils';
+import {getActiveTab} from '../utils';
 
 import './popup.css';
 import TopicUI from './TopicUI';
@@ -12,9 +12,9 @@ import ListUI from './ListUI';
 async function isTopicsList(): Promise<boolean> {
     // проверим что это список топиков
     const topicListRe = /forum\/(tracker|viewforum|search).php/
-    let tabUrl = await getActiveTabUrl();
+    let {url} = await getActiveTab();
 
-    return topicListRe.test(tabUrl!)
+    return topicListRe.test(url!)
 }
 
 export interface NotifyProvider {

@@ -1,5 +1,5 @@
 import { getVisitedTopics } from './api';
-import {getActiveTabUrl, getTopicIdFromUrl} from './utils';
+import {getActiveTab, getTopicIdFromUrl} from './utils';
 import { MessageType } from './message';
 
 import './popup.css';
@@ -27,10 +27,10 @@ function displayErrors(error:string) {
  */
 async function checkTopicAlreadySaved() {
     // get active tab url
-    const tabUrl = await getActiveTabUrl();
+    const {url} = await getActiveTab();
 
     // get topic id from url
-    const topicId = getTopicIdFromUrl(tabUrl!);
+    const topicId = getTopicIdFromUrl(url!);
 
     getVisitedTopics([topicId])
         .then(data=>{
@@ -87,9 +87,9 @@ function sendMessageToActiveTab(payload:any, response_cb?:(response:any)=>void) 
 async function isTopicsList(): Promise<boolean> {
     // проверим что это список топиков
     const topicListRe = /forum\/(tracker|viewforum|search).php/
-    let tabUrl = await getActiveTabUrl();
+    let {url} = await getActiveTab();
 
-    return topicListRe.test(tabUrl!)
+    return topicListRe.test(url!)
 }
 
 /**

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { getVisitedTopics, saveTopicIds } from '../api';
-import { getActiveTabUrl, getTopicIdFromUrl } from '../utils';
+import { getActiveTab, getTopicIdFromUrl } from '../utils';
 import { NotifyProvider } from './Popup';
 
 export interface TopicUIProps extends NotifyProvider {
@@ -19,7 +19,7 @@ export default function TopicUI(props:TopicUIProps) {
         setError("");
 
         // get active tab url
-        const tabUrl = await getActiveTabUrl();
+        const {url:tabUrl} = await getActiveTab();
         
         if(!tabUrl) {
             setError("No tab url!")
@@ -55,7 +55,7 @@ export default function TopicUI(props:TopicUIProps) {
                 */
 
                 // get active tab url
-                const tabUrl = await getActiveTabUrl();
+                const {url:tabUrl} = await getActiveTab();
 
                 // get topic id from url
                 const topicId = getTopicIdFromUrl(tabUrl!);
