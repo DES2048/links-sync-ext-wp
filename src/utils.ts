@@ -11,3 +11,13 @@ export async function getActiveTab() {
 export function getTopicIdFromUrl(url:string):number {
     return +(new URL(url).searchParams.get("t")!);
 }
+
+/**
+ * Проверяет что текущая вкладка-это список топиков
+ */
+export function isTopicsListUrl(url:string): boolean {
+    // проверим что это список топиков
+    const topicListRe = /forum\/(tracker|viewforum|search).php/
+
+    return topicListRe.test(url)
+}

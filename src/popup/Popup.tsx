@@ -1,21 +1,10 @@
 import React, { useEffect, useState } from 'react';
 
-import {getActiveTab} from '../utils';
+import {getActiveTab, isTopicsListUrl} from '../utils';
 
 import './popup.css';
 import TopicUI from './TopicUI';
 import ListUI from './ListUI';
-
-/**
- * Проверяет что текущая вкладка-это список топиков
- */
-async function isTopicsList(): Promise<boolean> {
-    // проверим что это список топиков
-    const topicListRe = /forum\/(tracker|viewforum|search).php/
-    let {url} = await getActiveTab();
-
-    return topicListRe.test(url!)
-}
 
 export interface NotifyProvider {
     setError: (err:string)=>void
@@ -31,7 +20,8 @@ export default function Popup() {
 
     useEffect(()=>{
         const effect = async () => {
-            const isList = await isTopicsList();
+            const {url} = await getActiveTab()
+            const isList = isTopicsListUrl(url!);
             setIsTopicList(isList);
             setReady(true);
            
