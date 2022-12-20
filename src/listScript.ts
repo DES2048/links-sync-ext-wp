@@ -126,7 +126,7 @@ function openAllTopics(topicsCount?:number) {
         const popup = window.open(el.href);
         popup?.blur();
         window.focus();
-    }, idx * 500));
+     }, idx * 500));
 }
 
 function saveAllTopics() {
@@ -200,7 +200,12 @@ function registerMessageListener() {
     );
 }
 
-registerMessageListener();
-// нужно чтобы отделить только топики, от прилепленных тем и прочего
-markTopicTr();
-markVisitedTopics();
+function entry() {
+    registerMessageListener();
+    // нужно чтобы отделить только топики, от прилепленных тем и прочего
+    markTopicTr();
+    markVisitedTopics();
+}
+
+entry()
+
