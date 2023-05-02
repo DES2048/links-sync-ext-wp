@@ -1,7 +1,21 @@
 import { saveTopicIds, getVisitedTopics } from './api';
 import { getTopicIdFromUrl } from './utils';
-import { MessageType, sendMessage, MessageStatus } from './message';
+import { MessageType, sendMessage, MessageStatus, Message, PayloadTopicSaved } from './message';
 import './list.css';
+
+const TOPICS = new Map<number, HTMLAnchorElement>();
+
+let newTopicsCount = 0;
+
+function sendMessageNewTopicsCount(newTopicsCount:number) {
+    sendMessage({
+        type: MessageType.FetchTopicIds,
+        status: MessageStatus.Ok,
+        payload: {
+            newTopicsCount
+        }
+    });
+}
 
 // TODO refactor
 
@@ -70,14 +84,18 @@ function markTopicTr() {
 function markVisitedTopics() {
 
     const links = getTopicElementsFromPage() as HTMLAnchorElement[]
-
+    
     const linksWithIds = links.map((el => {
+        const topicId = getTopicIdFromUrl(el.href);
+        // TODO optimize it 
+        TOPICS.set(topicId, el)
+        
         return {
-            topicId: getTopicIdFromUrl(el.href),
+            topicId,
             elem: el
         }
     }));
-
+    
     // exctract topic ids
     const topicIds = linksWithIds.map(el => el.topicId);
 
@@ -85,23 +103,15 @@ function markVisitedTopics() {
     getVisitedTopics(topicIds)
         .then(data => {
             // for all links enforce visited style
-            const visited = new Set(data)
+            const visited = new Set(data);
+            newTopicsCount = links.length - data.length;
 
-            let newTopicsCount = 0;
             for (let link of linksWithIds) {
                 if (visited.has(link.topicId)) {
                     link.elem.classList.add("_visited");
-                } else {
-                    newTopicsCount++
                 }
             }
-            sendMessage({
-                type: MessageType.FetchTopicIds,
-                status: MessageStatus.Ok,
-                payload: {
-                    newTopicsCount
-                }
-            });
+            sendMessageNewTopicsCount(newTopicsCount);
         }).catch((err: Error) => {
             console.error(err);
             sendMessage({
@@ -116,7 +126,7 @@ function markVisitedTopics() {
  * Находит все непосещенные топики и открывает их в новых окнах
  * но не больше чем в topicsCount
  */
-// TODO timeout to settings
+// TODO move open new window timeout to settings
 function openAllTopics(topicsCount?:number) {
     const links = getTopicElementsFromPage()
         .filter(elem => !elem.classList.contains("_visited"))
@@ -170,11 +180,11 @@ function saveNonVisitedTopics() {
 function registerMessageListener() {
 
     chrome.runtime.onMessage.addListener(
-        function (request, sender, sendResponse) {
+        function (request:Message, sender, sendResponse) {
 
             switch (request.type) {
                 case MessageType.OpenAllTopics:
-                    openAllTopics(request.topicsCount);
+                    openAllTopics(request.payload.topicsCount);
                     break;
                 case MessageType.SaveAllTopics:
                     saveAllTopics()! 
@@ -192,6 +202,25 @@ function registerMessageListener() {
                     })
                     .catch(err => sendResponse({ status: "error", error: err }))
                     break;
+                case MessageType.SaveTopic:
+                    console.log("receive topic save")
+                    const {topicId} = request.payload as PayloadTopicSaved
+                    const topicEl = TOPICS.get(topicId)
+                    
+                    if (topicEl && !topicEl.classList.contains("_visited")) {
+                        topicEl.classList.add("_visited");
+                        newTopicsCount--;
+                        /*
+                        newTopicsCount = [].reduce.call(TOPICS.values, (acc:number, elem:HTMLAnchorElement)=>{
+                            if (!elem.classList.contains("_visited")) {
+                                return acc+1
+                            }
+                            return acc;
+                        },0) */
+                        console.log("new topics count", newTopicsCount)
+                        sendMessageNewTopicsCount(newTopicsCount);
+                    }
+                    sendResponse({ status: "ok" })
                 default:
                     break;
             }

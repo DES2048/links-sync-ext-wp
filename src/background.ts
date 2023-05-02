@@ -1,4 +1,5 @@
-import {Message, MessageStatus, MessageType} from './message';
+import {Message, MessageStatus, MessageType, PayloadTopicSaved} from './message';
+import { isTopicsListUrl } from './utils';
 
 const contDomain = process.env.CONTENT_DOMAIN;
 
@@ -52,7 +53,25 @@ chrome.runtime.onMessage.addListener((message:Message, sender, reply) => {
                     } else {
                         setBadgeOk(sender.tab.id);
                     }
-                } else {
+                } else if(message.type === MessageType.SaveTopic) {
+                    const {referrer, topicId} = message.payload as PayloadTopicSaved
+                    // sending response to referer when topic was saved
+                    if(referrer && isTopicsListUrl(referrer)) {
+            
+                        chrome.tabs.query({url:referrer},(tabs)=>{
+                        if (tabs.length>0) {
+                            const message: Message = {
+                                type:MessageType.SaveTopic,
+                                status:MessageStatus.Ok,
+                                payload:{topicId} as PayloadTopicSaved
+                        }
+                        chrome.tabs.sendMessage(tabs[0].id!, message)
+                    }
+                    setBadgeOk(sender!.tab!.id!);
+                })
+            }
+                } 
+                else {
                     setBadgeOk(sender.tab.id);
                 }    
                 

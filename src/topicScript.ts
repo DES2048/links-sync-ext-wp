@@ -1,7 +1,8 @@
 import {getTopicIdFromUrl} from './utils';
-import {MessageType, MessageStatus, sendMessage} from './message';
+import {MessageType, MessageStatus, sendMessage, sendTopicSaved} from './message';
 import {saveTopicIds} from './api'
 
+// messaging
 function sendTopicSaveOk(topicId:number) {
     sendMessage({
         type: MessageType.SaveTopic,
@@ -20,7 +21,7 @@ function sendTopicSaveErr(topicId:number|null, error:string) {
 }
 
 /**
- * Находит данные топика и сохрняет их на сервер, иначе выводит ошибку на консоль
+ * Находит данные топика и сохраняет их на сервер, иначе выводит ошибку на консоль
  */
 function saveTopicData() {
     const topicId = getTopicIdFromUrl(window.location.toString())
@@ -37,16 +38,17 @@ function saveTopicData() {
         return
     }
 
-    const topicData = [{
+    saveTopicIds([{
         id: topicId,
         title: topicTitleElem.innerText
-    }]
-
-    saveTopicIds(topicData)
+    }])
         .then(() => {
-            sendTopicSaveOk(topicId);
+            sendTopicSaved({topicId, referrer:document.referrer})
         })
-        .catch(err => sendTopicSaveErr(topicId, err.message))
+        .catch(err => {
+            console.log(err);
+            sendTopicSaveErr(topicId, err.message)
+        })
 
 }
 function entry() {

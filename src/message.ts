@@ -17,9 +17,24 @@ export interface Message {
     payload?: any
     error?: any
 }
+
+export interface PayloadTopicSaved {
+    topicId:number,
+    referrer?:string
+} 
+
 export function setBadgeText(text:string) {
     ;;;
 }
 export function sendMessage(msg:Message) {
     chrome.runtime.sendMessage(msg);
+}
+
+export function sendTopicSaved(payload:PayloadTopicSaved, status:MessageStatus=MessageStatus.Ok, error?: Error) {
+    chrome.runtime.sendMessage<Message>({
+        type: MessageType.SaveTopic,
+        status,
+        payload,
+        error
+    },(r)=>true)
 }
