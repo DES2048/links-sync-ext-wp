@@ -1,4 +1,4 @@
-const API_BASE = process.env.API_BASE;
+import { getSettings } from "./settings";
 
 type TopicsData = {
     ids: number[]
@@ -12,18 +12,18 @@ export type Topic = {
 async function doPost(endpoint:string, payload:any): Promise<Response> {
     
     // TODO get from config
-    const {AUTH_TOKEN} = await chrome.storage.sync.get(); 
+    const {authToken, apiEndpoint} = await getSettings(); 
 
-    if (!AUTH_TOKEN) {
+    if (!authToken) {
         throw new Error("Invalid auth token");
     }
-    const url = new URL(endpoint, API_BASE);
+    const url = new URL(endpoint, apiEndpoint);
 
     return await fetch(url.toString(), {
         method: "POST",
         body: JSON.stringify(payload),
         headers: {
-            'Authorization': `Token ${AUTH_TOKEN}`,
+            'Authorization': `Token ${authToken}`,
             'Content-Type': 'application/json;charset=utf-8',
         }
     });

@@ -1,10 +1,11 @@
 import React, { useState } from 'react'
-import { ExtOptions } from './index';
-import {CONFIG_AUTH_TOKEN} from './index'
+import {ExtSettings, saveSettings} from '../settings'
 
-export default function Options(props:{options:ExtOptions}) {
-    const [apiToken, setApiToken] = useState(props.options.AuthToken ? 
-        props.options.AuthToken : "")
+export default function Options(props:{options:ExtSettings}) {
+    const [apiToken, setApiToken] = useState(props.options.authToken ? 
+        props.options.authToken : "")
+    const [apiEndpoint, setApiEndpoint] = useState(props.options.apiEndpoint ? 
+        props.options.apiEndpoint : "")
     const [show, setShow] = useState(false)
 
     function onShowHideClick() {
@@ -13,16 +14,24 @@ export default function Options(props:{options:ExtOptions}) {
 
     function onSaveClick() {
         const apiTokenVal = apiToken.trim();
-    
+        const apiEndpointVal = apiEndpoint.trim()
         if (!apiTokenVal) {
             return;
         }
     
-        chrome.storage.sync.set({[CONFIG_AUTH_TOKEN]: apiTokenVal});
+        saveSettings({
+            authToken: apiTokenVal,
+            apiEndpoint:apiEndpointVal
+        });
     }
     return (<>
         <h2>Options</h2>
         <div>
+        <p>
+            <span>API Endpoint</span>
+            <input type="text" size={40} value={apiEndpoint} 
+                onChange={(e)=>setApiEndpoint(e.target.value)}/>
+        </p>
         <p>
             <span>API Token</span>
             <input type={show? "text":"password"} size={40} value={apiToken} 

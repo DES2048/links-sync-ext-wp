@@ -21,3 +21,8 @@ export function isTopicsListUrl(url:string): boolean {
 
     return topicListRe.test(url)
 }
+
+/* проверяет что url это топик */
+export function isTopicUrl(url:string):boolean {
+    return /forum\/viewtopic.php/.test(url)
+}
